@@ -246,7 +246,7 @@ CORS is env-driven: set `FRONTEND_URL` (and optional `CORS_ORIGINS`) on the API 
 2. Project settings:
    - **Root Directory:** `frontend`
    - **Install Command:** `npm install --legacy-peer-deps`
-   - **Build Command:** `npm run build` (uses `DISABLE_ESLINT_PLUGIN=true` from `frontend/.env.production` so CI ESLint warnings do not fail the deploy)
+   - **Build Command:** `npm run build` (`frontend/package.json` sets `DISABLE_ESLINT_PLUGIN=true` so Vercel `CI=true` does not fail the build on ESLint warnings)
    - **Output Directory:** `build`
 3. Environment variables (baked in at **build** time):
 
