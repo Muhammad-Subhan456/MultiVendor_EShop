@@ -6,6 +6,8 @@ import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
 import { RxAvatar } from "react-icons/rx";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const ShopCreate = () => {
   const [email, setEmail] = useState("");
@@ -41,8 +43,9 @@ const ShopCreate = () => {
         setPhoneNumber();
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
+
   };
 
   const handleFileInputChange = (e) => {

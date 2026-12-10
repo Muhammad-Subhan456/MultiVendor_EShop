@@ -1,48 +1,29 @@
 import axios from "axios";
 import { server } from "../../server";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 // create product
-export const createProduct =
-  (
-    name,
-    description,
-    category,
-    tags,
-    originalPrice,
-    discountPrice,
-    stock,
-    shopId,
-    images
-  ) =>
-  async (dispatch) => {
-    try {
-      dispatch({
-        type: "productCreateRequest",
-      });
+export const createProduct = (newForm) => async (dispatch) => {
+  try {
+    dispatch({
+      type: "productCreateRequest",
+    });
 
-      const { data } = await axios.post(
-        `${server}/product/create-product`,
-        name,
-        description,
-        category,
-        tags,
-        originalPrice,
-        discountPrice,
-        stock,
-        shopId,
-        images,
-      );
-      dispatch({
-        type: "productCreateSuccess",
-        payload: data.product,
-      });
-    } catch (error) {
-      dispatch({
-        type: "productCreateFail",
-        payload: error.response.data.message,
-      });
-    }
-  };
+    const { data } = await axios.post(
+      `${server}/product/create-product`,
+      newForm
+    );
+    dispatch({
+      type: "productCreateSuccess",
+      payload: data.product,
+    });
+  } catch (error) {
+    dispatch({
+      type: "productCreateFail",
+      payload: getErrorMessage(error),
+    });
+  }
+};
 
 // get All Products of a shop
 export const getAllProductsShop = (id) => async (dispatch) => {
@@ -61,7 +42,7 @@ export const getAllProductsShop = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAllProductsShopFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -87,7 +68,7 @@ export const deleteProduct = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "deleteProductFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -107,7 +88,7 @@ export const getAllProducts = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAllProductsFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };

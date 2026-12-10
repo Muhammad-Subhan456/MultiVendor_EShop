@@ -6,6 +6,8 @@ import { RxAvatar } from "react-icons/rx";
 import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const Singup = () => {
   const [email, setEmail] = useState("");
@@ -39,8 +41,9 @@ const Singup = () => {
         setAvatar();
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
+
   };
 
   return (

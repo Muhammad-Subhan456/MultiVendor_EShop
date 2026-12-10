@@ -9,6 +9,9 @@ const cloudinary = require("cloudinary");
 const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const ErrorHandler = require("../utils/ErrorHandler");
 const sendShopToken = require("../utils/shopToken");
+const getCookieOptions = require("../utils/cookieOptions");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
+
 
 // create shop
 router.post("/create-shop", catchAsyncErrors(async (req, res, next) => {
@@ -19,10 +22,7 @@ router.post("/create-shop", catchAsyncErrors(async (req, res, next) => {
       return next(new ErrorHandler("User already exists", 400));
     }
 
-    const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
-      folder: "avatars",
-    });
-
+    const myCloud = await uploadToCloudinary(req.body.avatar, "avatars");
 
     const seller = {
       name: req.body.name,
@@ -30,16 +30,18 @@ router.post("/create-shop", catchAsyncErrors(async (req, res, next) => {
       password: req.body.password,
       avatar: {
         public_id: myCloud.public_id,
-        url: myCloud.secure_url,
+        url: myCloud.url,
       },
       address: req.body.address,
       phoneNumber: req.body.phoneNumber,
       zipCode: req.body.zipCode,
     };
 
+
     const activationToken = createActivationToken(seller);
 
-    const activationUrl = `https://eshop-tutorial-pyri.vercel.app/seller/activation/${activationToken}`;
+    const activationUrl = `${process.env.FRONTEND_URL}/seller/activation/${activationToken}`;
+
 
     try {
       await sendMail({
@@ -62,9 +64,10 @@ router.post("/create-shop", catchAsyncErrors(async (req, res, next) => {
 // create activation token
 const createActivationToken = (seller) => {
   return jwt.sign(seller, process.env.ACTIVATION_SECRET, {
-    expiresIn: "5m",
+    expiresIn: "30m",
   });
 };
+
 
 // activate user
 router.post(
@@ -166,12 +169,12 @@ router.get(
   "/logout",
   catchAsyncErrors(async (req, res, next) => {
     try {
-      res.cookie("seller_token", null, {
-        expires: new Date(Date.now()),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-      });
+      res.cookie(
+        "seller_token",
+        null,
+        getCookieOptions({ expires: new Date(Date.now()) })
+      );
+
       res.status(201).json({
         success: true,
         message: "Log out successful!",
@@ -206,19 +209,20 @@ router.put(
     try {
       let existsSeller = await Shop.findById(req.seller._id);
 
-        const imageId = existsSeller.avatar.public_id;
+        const imageId = existsSeller.avatar?.public_id;
+        if (imageId && !String(imageId).includes("local-fallback")) {
+          try {
+            await cloudinary.v2.uploader.destroy(imageId);
+          } catch (_) {}
+        }
 
-        await cloudinary.v2.uploader.destroy(imageId);
-
-        const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
-          folder: "avatars",
-          width: 150,
-        });
+        const myCloud = await uploadToCloudinary(req.body.avatar, "avatars");
 
         existsSeller.avatar = {
           public_id: myCloud.public_id,
-          url: myCloud.secure_url,
+          url: myCloud.url,
         };
+
 
   
       await existsSeller.save();
@@ -241,7 +245,7 @@ router.put(
     try {
       const { name, description, address, phoneNumber, zipCode } = req.body;
 
-      const shop = await Shop.findOne(req.seller._id);
+      const shop = await Shop.findById(req.seller._id);
 
       if (!shop) {
         return next(new ErrorHandler("User not found", 400));

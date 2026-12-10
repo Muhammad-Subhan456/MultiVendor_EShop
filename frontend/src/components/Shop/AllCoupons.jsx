@@ -9,6 +9,8 @@ import styles from "../../styles/styles";
 import Loader from "../Layout/Loader";
 import { server } from "../../server";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const AllCoupons = () => {
   const [open, setOpen] = useState(false);
@@ -68,9 +70,10 @@ const AllCoupons = () => {
        window.location.reload();
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
   };
+
 
   const columns = [
     { field: "id", headerName: "Id", minWidth: 150, flex: 0.7 },

@@ -5,25 +5,44 @@ const cookieParser = require("cookie-parser");
 const bodyParser = require("body-parser");
 const cors = require("cors");
 
-app.use(cors({
-  origin: ['https://eshop-tutorial-pyri.vercel.app',],
-  credentials: true
-}));
+// Load local .env before CORS (Render/Vercel inject env in PRODUCTION)
+if (process.env.NODE_ENV !== "PRODUCTION") {
+  require("dotenv").config({
+    path: "config/.env",
+  });
+}
 
-app.use(express.json());
+const normalizeOrigin = (url) => (url || "").trim().replace(/\/$/, "");
+
+const getAllowedOrigins = () => {
+  const origins = new Set(["http://localhost:3000"]);
+  const frontendUrl = normalizeOrigin(process.env.FRONTEND_URL);
+  if (frontendUrl) {
+    origins.add(frontendUrl);
+  }
+  if (process.env.CORS_ORIGINS) {
+    process.env.CORS_ORIGINS.split(",")
+      .map(normalizeOrigin)
+      .filter(Boolean)
+      .forEach((origin) => origins.add(origin));
+  }
+  return [...origins];
+};
+
+app.use(
+  cors({
+    origin: getAllowedOrigins(),
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: "50mb" }));
 app.use(cookieParser());
 app.use("/test", (req, res) => {
   res.send("Hello world!");
 });
 
 app.use(bodyParser.urlencoded({ extended: true, limit: "50mb" }));
-
-// config
-if (process.env.NODE_ENV !== "PRODUCTION") {
-  require("dotenv").config({
-    path: "config/.env",
-  });
-}
 
 // import routes
 const user = require("./controller/user");

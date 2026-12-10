@@ -4,14 +4,46 @@ const express = require("express");
 const cors = require("cors");
 const app = express();
 const server = http.createServer(app);
-const io = socketIO(server);
 
 require("dotenv").config({
   path: "./.env",
 });
 
-app.use(cors());
+const normalizeOrigin = (url) => (url || "").trim().replace(/\/$/, "");
+
+const getAllowedOrigins = () => {
+  const origins = new Set(["http://localhost:3000"]);
+  const frontendUrl = normalizeOrigin(process.env.FRONTEND_URL);
+  if (frontendUrl) {
+    origins.add(frontendUrl);
+  }
+  if (process.env.CORS_ORIGINS) {
+    process.env.CORS_ORIGINS.split(",")
+      .map(normalizeOrigin)
+      .filter(Boolean)
+      .forEach((origin) => origins.add(origin));
+  }
+  return [...origins];
+};
+
+const allowedOrigins = getAllowedOrigins();
+
+const io = socketIO(server, {
+  cors: {
+    origin: allowedOrigins,
+    methods: ["GET", "POST"],
+    credentials: true,
+  },
+});
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 app.use(express.json());
+
 
 app.get("/", (req, res) => {
   res.send("Hello world from socket server!");

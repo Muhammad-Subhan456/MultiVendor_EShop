@@ -7,6 +7,8 @@ const Order = require("../model/order");
 const Shop = require("../model/shop");
 const cloudinary = require("cloudinary");
 const ErrorHandler = require("../utils/ErrorHandler");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
+
 
 // create product
 router.post(
@@ -29,15 +31,14 @@ router.post(
         const imagesLinks = [];
       
         for (let i = 0; i < images.length; i++) {
-          const result = await cloudinary.v2.uploader.upload(images[i], {
-            folder: "products",
-          });
-      
+          const result = await uploadToCloudinary(images[i], "products");
           imagesLinks.push({
             public_id: result.public_id,
-            url: result.secure_url,
+            url: result.url,
           });
         }
+
+
       
         const productData = req.body;
         productData.images = imagesLinks;
@@ -51,12 +52,13 @@ router.post(
         });
       }
     } catch (error) {
-      return next(new ErrorHandler(error, 400));
+      return next(new ErrorHandler(error.message || error.toString(), 400));
     }
   })
 );
 
 // get all products of a shop
+
 router.get(
   "/get-all-products-shop/:id",
   catchAsyncErrors(async (req, res, next) => {
@@ -85,13 +87,12 @@ router.delete(
         return next(new ErrorHandler("Product is not found with this id", 404));
       }    
 
-      for (let i = 0; 1 < product.images.length; i++) {
-        const result = await cloudinary.v2.uploader.destroy(
-          product.images[i].public_id
-        );
+      for (let i = 0; i < product.images.length; i++) {
+        await cloudinary.v2.uploader.destroy(product.images[i].public_id);
       }
-    
-      await product.remove();
+
+      await product.deleteOne();
+
 
       res.status(201).json({
         success: true,

@@ -59,9 +59,10 @@ const UserOrderDetails = () => {
        toast.success(res.data.message);
     dispatch(getAllOrdersOfUser(user._id));
     }).catch((error) => {
-      toast.error(error.response.data.message);
+      toast.error(error?.response?.data?.message || error?.message || "Something went wrong");
     })
   };
+
 
   return (
     <div className={`py-4 min-h-screen ${styles.section}`}>

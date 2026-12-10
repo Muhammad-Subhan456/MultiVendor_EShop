@@ -7,24 +7,34 @@ import { server } from "../server";
 const ActivationPage = () => {
   const { activation_token } = useParams();
   const [error, setError] = useState(false);
+  const [message, setMessage] = useState("Activating your account...");
 
   useEffect(() => {
-    if (activation_token) {
-      const sendRequest = async () => {
-        await axios
-          .post(`${server}/user/activation`, {
-            activation_token,
-          })
-          .then((res) => {
-            console.log(res);
-          })
-          .catch((err) => {
-            setError(true);
-          });
-      };
-      sendRequest();
+    if (!activation_token) {
+      setError(true);
+      setMessage("Activation link is invalid or incomplete.");
+      return;
     }
-  }, []);
+
+    const sendRequest = async () => {
+      await axios
+        .post(`${server}/user/activation`, {
+          activation_token,
+        })
+        .then((res) => {
+          setError(false);
+          setMessage("Your account has been created successfully!");
+        })
+        .catch((err) => {
+          setError(true);
+          setMessage(
+            err?.response?.data?.message ||
+              "Your token is expired or invalid. Please sign up again."
+          );
+        });
+    };
+    sendRequest();
+  }, [activation_token]);
 
   return (
     <div
@@ -36,11 +46,7 @@ const ActivationPage = () => {
         alignItems: "center",
       }}
     >
-      {error ? (
-        <p>Your token is expired!</p>
-      ) : (
-        <p>Your account has been created suceessfully!</p>
-      )}
+      <p style={{ color: error ? "crimson" : "inherit" }}>{message}</p>
     </div>
   );
 };

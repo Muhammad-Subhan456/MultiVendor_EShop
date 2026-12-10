@@ -479,7 +479,9 @@ const ChangePassword = () => {
         setConfirmPassword("");
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(
+          error?.response?.data?.message || error?.message || "Something went wrong"
+        );
       });
   };
   return (
@@ -487,6 +489,7 @@ const ChangePassword = () => {
       <h1 className="block text-[25px] text-center font-[600] text-[#000000ba] pb-2">
         Change Password
       </h1>
+
       <div className="w-full">
         <form
           aria-required

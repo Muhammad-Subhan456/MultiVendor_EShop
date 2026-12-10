@@ -1,5 +1,6 @@
 import axios from "axios";
 import { server } from "../../server";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 // create event
 export const createevent = (data) => async (dispatch) => {
@@ -8,15 +9,18 @@ export const createevent = (data) => async (dispatch) => {
       type: "eventCreateRequest",
     });
 
-    const { d } = await axios.post(`${server}/event/create-event`, data);
+    const { data: responseData } = await axios.post(
+      `${server}/event/create-event`,
+      data
+    );
     dispatch({
       type: "eventCreateSuccess",
-      payload: d.event,
+      payload: responseData.event,
     });
   } catch (error) {
     dispatch({
       type: "eventCreateFail",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -36,7 +40,7 @@ export const getAllEventsShop = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAlleventsShopFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -62,7 +66,7 @@ export const deleteEvent = (id) => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "deleteeventFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
@@ -82,7 +86,7 @@ export const getAllEvents = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAlleventsFailed",
-      payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };

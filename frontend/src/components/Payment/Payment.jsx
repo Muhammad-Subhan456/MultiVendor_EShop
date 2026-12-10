@@ -15,6 +15,8 @@ import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
 import { RxCross1 } from "react-icons/rx";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const Payment = () => {
   const [orderData, setOrderData] = useState([]);
@@ -127,7 +129,7 @@ const Payment = () => {
         toast.error(result.error.message);
       } else {
         if (result.paymentIntent.status === "succeeded") {
-          order.paymnentInfo = {
+          order.paymentInfo = {
             id: result.paymentIntent.id,
             status: result.paymentIntent.status,
             type: "Credit Card",
@@ -142,13 +144,17 @@ const Payment = () => {
               localStorage.setItem("cartItems", JSON.stringify([]));
               localStorage.setItem("latestOrder", JSON.stringify([]));
               window.location.reload();
+            })
+            .catch((err) => {
+              toast.error(getErrorMessage(err));
             });
         }
       }
     } catch (error) {
-      toast.error(error);
+      toast.error(getErrorMessage(error));
     }
   };
+
 
   const cashOnDeliveryHandler = async (e) => {
     e.preventDefault();

@@ -9,8 +9,9 @@ import styles from "../../styles/styles";
 import { TfiGallery } from "react-icons/tfi";
 import socketIO from "socket.io-client";
 import { format } from "timeago.js";
-const ENDPOINT = "https://socket-ecommerce-tu68.onrender.com/";
+const ENDPOINT = process.env.REACT_APP_SOCKET_URL || "http://localhost:4000";
 const socketId = socketIO(ENDPOINT, { transports: ["websocket"] });
+
 
 const DashboardMessages = () => {
   const { seller,isLoading } = useSelector((state) => state.seller);
@@ -103,8 +104,9 @@ const DashboardMessages = () => {
     };
 
     const receiverId = currentChat.members.find(
-      (member) => member.id !== seller._id
+      (member) => member !== seller._id
     );
+
 
     socketId.emit("sendMessage", {
       senderId: seller._id,

@@ -105,8 +105,11 @@ const ProductDetails = ({ data }) => {
           navigate(`/inbox?${res.data.conversation._id}`);
         })
         .catch((error) => {
-          toast.error(error.response.data.message);
+          toast.error(
+            error?.response?.data?.message || error?.message || "Something went wrong"
+          );
         });
+
     } else {
       toast.error("Please login to create a conversation");
     }

@@ -7,6 +7,8 @@ import { getAllOrdersOfShop } from "../../redux/actions/order";
 import { server } from "../../server";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const OrderDetails = () => {
   const { orders, isLoading } = useSelector((state) => state.order);
@@ -37,7 +39,7 @@ const OrderDetails = () => {
         navigate("/dashboard-orders");
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
   };
 
@@ -55,9 +57,10 @@ const OrderDetails = () => {
       dispatch(getAllOrdersOfShop(seller._id));
     })
     .catch((error) => {
-      toast.error(error.response.data.message);
+      toast.error(getErrorMessage(error));
     });
   }
+
 
   console.log(data?.status);
 

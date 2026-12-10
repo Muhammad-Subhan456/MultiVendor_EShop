@@ -27,8 +27,11 @@ const ProfileSidebar = ({ setActive, active }) => {
         navigate("/login");
       })
       .catch((error) => {
-        console.log(error.response.data.message);
+        toast.error(
+          error?.response?.data?.message || error?.message || "Logout failed"
+        );
       });
+
   };
   return (
     <div className="w-full bg-white shadow-sm rounded-[10px] p-4 pt-8">

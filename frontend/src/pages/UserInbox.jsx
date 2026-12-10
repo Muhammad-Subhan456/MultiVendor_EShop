@@ -9,8 +9,9 @@ import { useNavigate } from "react-router-dom";
 import { AiOutlineArrowRight, AiOutlineSend } from "react-icons/ai";
 import { TfiGallery } from "react-icons/tfi";
 import styles from "../styles/styles";
-const ENDPOINT = "https://socket-ecommerce-tu68.onrender.com/";
+const ENDPOINT = process.env.REACT_APP_SOCKET_URL || "http://localhost:4000";
 const socketId = socketIO(ENDPOINT, { transports: ["websocket"] });
+
 
 const UserInbox = () => {
   const { user,loading } = useSelector((state) => state.user);
@@ -21,7 +22,6 @@ const UserInbox = () => {
   const [newMessage, setNewMessage] = useState("");
   const [userData, setUserData] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState([]);
-  const [images, setImages] = useState();
   const [activeStatus, setActiveStatus] = useState(false);
   const [open, setOpen] = useState(false);
   const scrollRef = useRef(null);
@@ -152,7 +152,6 @@ const UserInbox = () => {
 
     reader.onload = () => {
       if (reader.readyState === 2) {
-        setImages(reader.result);
         imageSendingHandler(reader.result);
       }
     };
@@ -184,7 +183,6 @@ const UserInbox = () => {
           }
         )
         .then((res) => {
-          setImages();
           setMessages([...messages, res.data.message]);
           updateLastMessageForImage();
         });
@@ -285,7 +283,7 @@ const MessageList = ({
       }
     };
     getUser();
-  }, [me, data]);
+  }, [me, data, online, setActiveStatus]);
 
   return (
     <div
@@ -379,6 +377,7 @@ const SellerInbox = ({
               {item.images && (
                 <img
                   src={`${item.images?.url}`}
+                  alt="message attachment"
                   className="w-[300px] h-[300px] object-cover rounded-[10px] ml-2 mb-2"
                 />
               )}
@@ -403,7 +402,6 @@ const SellerInbox = ({
 
       {/* send message input */}
       <form
-        aria-required={true}
         className="p-3 relative w-full flex justify-between items-center"
         onSubmit={sendMessageHandler}
       >

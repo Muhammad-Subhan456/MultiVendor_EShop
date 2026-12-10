@@ -23,9 +23,12 @@ const AllWithdraw = () => {
         setData(res.data.withdraws);
       })
       .catch((error) => {
-        console.log(error.response.data.message);
+        toast.error(
+          error?.response?.data?.message || error?.message || "Failed to load withdraws"
+        );
       });
   }, []);
+
 
   const columns = [
     { field: "id", headerName: "Withdraw Id", minWidth: 150, flex: 0.7 },

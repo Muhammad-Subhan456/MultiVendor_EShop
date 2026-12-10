@@ -5,6 +5,8 @@ import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { server } from "../../server";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const Login = () => {
   const navigate = useNavigate();
@@ -30,8 +32,9 @@ const Login = () => {
         window.location.reload(true); 
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(getErrorMessage(err));
       });
+
   };
 
   return (

@@ -78,20 +78,6 @@ const App = () => {
 
   return (
     <BrowserRouter>
-      {stripeApikey && (
-        <Elements stripe={loadStripe(stripeApikey)}>
-          <Routes>
-            <Route
-              path="/payment"
-              element={
-                <ProtectedRoute>
-                  <PaymentPage />
-                </ProtectedRoute>
-              }
-            />
-          </Routes>
-        </Elements>
-      )}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
@@ -115,6 +101,24 @@ const App = () => {
             <ProtectedRoute>
               <CheckoutPage />
             </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/payment"
+          element={
+            stripeApikey ? (
+              <ProtectedRoute>
+                <Elements stripe={loadStripe(stripeApikey)}>
+                  <PaymentPage />
+                </Elements>
+              </ProtectedRoute>
+            ) : (
+              <ProtectedRoute>
+                <div className="w-full h-screen flex items-center justify-center">
+                  Loading payment...
+                </div>
+              </ProtectedRoute>
+            )
           }
         />
         <Route path="/order/success" element={<OrderSuccessPage />} />
@@ -292,7 +296,7 @@ const App = () => {
             </ProtectedAdminRoute>
           }
         />
-         <Route
+        <Route
           path="/admin-products"
           element={
             <ProtectedAdminRoute>
@@ -300,7 +304,7 @@ const App = () => {
             </ProtectedAdminRoute>
           }
         />
-         <Route
+        <Route
           path="/admin-events"
           element={
             <ProtectedAdminRoute>
@@ -308,7 +312,7 @@ const App = () => {
             </ProtectedAdminRoute>
           }
         />
-         <Route
+        <Route
           path="/admin-withdraw-request"
           element={
             <ProtectedAdminRoute>
@@ -317,6 +321,7 @@ const App = () => {
           }
         />
       </Routes>
+
       <ToastContainer
         position="bottom-center"
         autoClose={5000}

@@ -7,7 +7,10 @@ const catchAsyncErrors = require("../middleware/catchAsyncErrors");
 const jwt = require("jsonwebtoken");
 const sendMail = require("../utils/sendMail");
 const sendToken = require("../utils/jwtToken");
+const getCookieOptions = require("../utils/cookieOptions");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
 const { isAuthenticated, isAdmin } = require("../middleware/auth");
+
 
 // create user
 router.post("/create-user", async (req, res, next) => {
@@ -19,9 +22,7 @@ router.post("/create-user", async (req, res, next) => {
       return next(new ErrorHandler("User already exists", 400));
     }
 
-    const myCloud = await cloudinary.v2.uploader.upload(avatar, {
-      folder: "avatars",
-    });
+    const myCloud = await uploadToCloudinary(avatar, "avatars");
 
     const user = {
       name: name,
@@ -29,13 +30,15 @@ router.post("/create-user", async (req, res, next) => {
       password: password,
       avatar: {
         public_id: myCloud.public_id,
-        url: myCloud.secure_url,
+        url: myCloud.url,
       },
     };
 
+
     const activationToken = createActivationToken(user);
 
-    const activationUrl = `https://eshop-tutorial-pyri.vercel.app/activation/${activationToken}`;
+    const activationUrl = `${process.env.FRONTEND_URL}/activation/${activationToken}`;
+
 
     try {
       await sendMail({
@@ -58,9 +61,10 @@ router.post("/create-user", async (req, res, next) => {
 // create activation token
 const createActivationToken = (user) => {
   return jwt.sign(user, process.env.ACTIVATION_SECRET, {
-    expiresIn: "5m",
+    expiresIn: "30m",
   });
 };
+
 
 // activate user
 router.post(
@@ -157,12 +161,12 @@ router.get(
   "/logout",
   catchAsyncErrors(async (req, res, next) => {
     try {
-      res.cookie("token", null, {
-        expires: new Date(Date.now()),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-      });
+      res.cookie(
+        "token",
+        null,
+        getCookieOptions({ expires: new Date(Date.now()) })
+      );
+
       res.status(201).json({
         success: true,
         message: "Log out successful!",
@@ -219,20 +223,21 @@ router.put(
     try {
       let existsUser = await User.findById(req.user.id);
       if (req.body.avatar !== "") {
-        const imageId = existsUser.avatar.public_id;
+        const imageId = existsUser.avatar?.public_id;
+        if (imageId && !String(imageId).includes("local-fallback")) {
+          try {
+            await cloudinary.v2.uploader.destroy(imageId);
+          } catch (_) {}
+        }
 
-        await cloudinary.v2.uploader.destroy(imageId);
-
-        const myCloud = await cloudinary.v2.uploader.upload(req.body.avatar, {
-          folder: "avatars",
-          width: 150,
-        });
+        const myCloud = await uploadToCloudinary(req.body.avatar, "avatars");
 
         existsUser.avatar = {
           public_id: myCloud.public_id,
-          url: myCloud.secure_url,
+          url: myCloud.url,
         };
       }
+
 
       await existsUser.save();
 

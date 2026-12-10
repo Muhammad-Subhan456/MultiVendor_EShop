@@ -63,9 +63,12 @@ const WithdrawMoney = () => {
         });
       })
       .catch((error) => {
-        console.log(error.response.data.message);
+        toast.error(
+          error?.response?.data?.message || error?.message || "Something went wrong"
+        );
       });
   };
+
 
   const deleteHandler = async () => {
     await axios

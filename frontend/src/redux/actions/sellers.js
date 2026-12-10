@@ -1,5 +1,6 @@
 import axios from "axios";
 import { server } from "../../server";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 // get all sellers --- admin
 export const getAllSellers = () => async (dispatch) => {
@@ -19,7 +20,8 @@ export const getAllSellers = () => async (dispatch) => {
   } catch (error) {
     dispatch({
       type: "getAllSellerFailed",
-    //   payload: error.response.data.message,
+      payload: getErrorMessage(error),
     });
   }
 };
+

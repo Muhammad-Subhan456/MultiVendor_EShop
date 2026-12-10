@@ -6,6 +6,8 @@ const ErrorHandler = require("../utils/ErrorHandler");
 const { isSeller, isAdmin, isAuthenticated } = require("../middleware/auth");
 const router = express.Router();
 const cloudinary = require("cloudinary");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
+
 
 // create event
 router.post(
@@ -28,15 +30,14 @@ router.post(
         const imagesLinks = [];
 
         for (let i = 0; i < images.length; i++) {
-          const result = await cloudinary.v2.uploader.upload(images[i], {
-            folder: "products",
-          });
-
+          const result = await uploadToCloudinary(images[i], "products");
           imagesLinks.push({
             public_id: result.public_id,
-            url: result.secure_url,
+            url: result.url,
           });
         }
+
+
 
         const productData = req.body;
         productData.images = imagesLinks;
@@ -50,7 +51,7 @@ router.post(
         });
       }
     } catch (error) {
-      return next(new ErrorHandler(error, 400));
+      return next(new ErrorHandler(error.message || String(error), 400));
     }
   })
 );
@@ -64,9 +65,10 @@ router.get("/get-all-events", async (req, res, next) => {
       events,
     });
   } catch (error) {
-    return next(new ErrorHandler(error, 400));
+    return next(new ErrorHandler(error.message || String(error), 400));
   }
 });
+
 
 // get all events of a shop
 router.get(
@@ -92,17 +94,16 @@ router.delete(
     try {
       const event = await Event.findById(req.params.id);
 
-      if (!product) {
-        return next(new ErrorHandler("Product is not found with this id", 404));
-      }    
-
-      for (let i = 0; 1 < product.images.length; i++) {
-        const result = await cloudinary.v2.uploader.destroy(
-          event.images[i].public_id
-        );
+      if (!event) {
+        return next(new ErrorHandler("Event is not found with this id", 404));
       }
-    
-      await event.remove();
+
+      for (let i = 0; i < event.images.length; i++) {
+        await cloudinary.v2.uploader.destroy(event.images[i].public_id);
+      }
+
+      await event.deleteOne();
+
 
       res.status(201).json({
         success: true,

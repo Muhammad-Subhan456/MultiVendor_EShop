@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { backend_url, server } from "../../server";
+import { server } from "../../server";
 import { AiOutlineCamera } from "react-icons/ai";
 import styles from "../../styles/styles";
 import axios from "axios";
 import { loadSeller } from "../../redux/actions/user";
 import { toast } from "react-toastify";
+import { getErrorMessage } from "../../utils/getErrorMessage";
+
 
 const ShopSettings = () => {
   const { seller } = useSelector((state) => state.seller);
@@ -39,8 +41,9 @@ const ShopSettings = () => {
             toast.success("Avatar updated successfully!");
           })
           .catch((error) => {
-            toast.error(error.response.data.message);
+            toast.error(getErrorMessage(error));
           });
+
       }
     };
 
@@ -67,9 +70,10 @@ const ShopSettings = () => {
         dispatch(loadSeller());
       })
       .catch((error) => {
-        toast.error(error.response.data.message);
+        toast.error(getErrorMessage(error));
       });
   };
+
 
   return (
     <div className="w-full min-h-screen flex flex-col items-center">
