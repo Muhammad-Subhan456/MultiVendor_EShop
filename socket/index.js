@@ -27,6 +27,7 @@ const getAllowedOrigins = () => {
 };
 
 const allowedOrigins = getAllowedOrigins();
+console.log(`Socket CORS allowed origins: ${allowedOrigins.join(", ")}`);
 
 const io = socketIO(server, {
   cors: {
@@ -38,7 +39,15 @@ const io = socketIO(server, {
 
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      console.warn(
+        `Socket CORS blocked origin: ${origin}. Allowed: ${allowedOrigins.join(", ")}`
+      );
+      return callback(null, false);
+    },
     credentials: true,
   })
 );

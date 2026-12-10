@@ -29,9 +29,21 @@ const getAllowedOrigins = () => {
   return [...origins];
 };
 
+const allowedOrigins = getAllowedOrigins();
+console.log(`CORS allowed origins: ${allowedOrigins.join(", ")}`);
+
 app.use(
   cors({
-    origin: getAllowedOrigins(),
+    origin(origin, callback) {
+      // Non-browser / same-origin requests may omit Origin
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      console.warn(
+        `CORS blocked origin: ${origin}. Allowed: ${allowedOrigins.join(", ")}`
+      );
+      return callback(null, false);
+    },
     credentials: true,
   })
 );

@@ -57,10 +57,9 @@ const Header = ({ activeHeading }) => {
         <div className="hidden 800px:h-[50px] 800px:my-[20px] 800px:flex items-center justify-between">
           <div>
             <Link to="/">
-              <img
-                src="https://shopo.quomodothemes.website/assets/images/logo.svg"
-                alt=""
-              />
+              <span className="text-[28px] font-[700] font-Poppins text-[#3321c8]">
+                Eshop
+              </span>
             </Link>
           </div>
           {/* search box */}
@@ -216,11 +215,9 @@ const Header = ({ activeHeading }) => {
           </div>
           <div>
             <Link to="/">
-              <img
-                src="https://shopo.quomodothemes.website/assets/images/logo.svg"
-                alt=""
-                className="mt-3 cursor-pointer"
-              />
+              <span className="mt-3 cursor-pointer text-[24px] font-[700] font-Poppins text-[#3321c8] inline-block">
+                Eshop
+              </span>
             </Link>
           </div>
           <div>
