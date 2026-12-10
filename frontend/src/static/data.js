@@ -221,26 +221,29 @@ export const navItems = [
       id: 5,
       title: "Shoes",
       subTitle: "",
-      image_Url: "https://placehold.co/400x400/png?text=Shoes",
+      image_Url:
+        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80",
     },
     {
       id: 6,
       title: "Gifts",
       subTitle: "",
-      image_Url: "https://placehold.co/400x400/png?text=Gifts",
+      image_Url:
+        "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=400&q=80",
     },
     {
       id: 7,
       title: "Pet Care",
       subTitle: "",
-      image_Url: "https://placehold.co/400x400/png?text=Pet+Care",
+      image_Url:
+        "https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=400&q=80",
     },
     {
       id: 8,
       title: "Mobile and Tablets",
       subTitle: "",
       image_Url:
-        "https://st-troy.mncdn.com/mnresize/1500/1500/Content/media/ProductImg/original/mpwp3tua-apple-iphone-14-256gb-mavi-mpwp3tua-637986832343472449.jpg",
+        "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=400&q=80",
     },
     {
       id: 9,
